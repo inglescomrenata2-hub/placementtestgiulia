@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Placement Test — Giulia</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;600&display=swap');
+  :root{--coral:#D85A30;--coral-light:#f0ebe8;--navy:#1a2740;--navy-mid:#2d3f5c;--green:#2e7d5e;--green-light:#e8f5ef;--red:#b91c1c;--red-light:#fdecea;--text:#1e1e1e;--muted:#6b7280;--border:#e2e8f0;--bg:#f8f7f5;--white:#fff;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;padding-bottom:70px}
+  header{background:var(--navy);color:#fff;padding:34px 20px 24px;text-align:center}
+  header h1{font-family:'Playfair Display',serif;font-size:clamp(1.5rem,4vw,2.1rem);margin-bottom:6px}
+  header .meta{font-size:.85rem;color:#a0aec0}
+  header .meta span{color:var(--coral);font-weight:600}
+  main{max-width:780px;margin:0 auto;padding:0 16px}
+  .intro{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin:24px 0 10px;font-size:.92rem}
+  .intro ul{margin:8px 0 0 20px}
+  .intro li{margin-bottom:3px}
+  .timerbar{position:sticky;top:0;z-index:10;background:var(--navy-mid);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;font-size:.85rem}
+  .timerbar .clock{font-family:'Playfair Display',serif;font-size:1.25rem}
+  .timerbar .clock.urgent{color:#fc8181}
+  .btn{background:var(--coral);color:#fff;border:none;border-radius:8px;padding:8px 18px;font-size:.85rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif}
+  .btn:hover{background:#bf4f28}
+  .btn.navy{background:var(--navy)}
+  .btn.navy:hover{background:var(--coral)}
+  .btn.ghost{background:transparent;border:1.5px solid var(--coral);color:var(--coral)}
+  .btn.ghost:hover{background:var(--coral);color:#fff}
+  .btn:disabled{background:#cbd5e1;border-color:#cbd5e1;color:#fff;cursor:default}
+  .section-title{margin:36px 0 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .badge{background:var(--coral);color:#fff;font-size:.72rem;font-weight:700;letter-spacing:.06em;padding:3px 9px;border-radius:20px;text-transform:uppercase;white-space:nowrap}
+  .section-title h2{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--navy)}
+  .section-title .time{font-size:.78rem;color:var(--muted)}
+  .divider{flex:1;height:1px;background:var(--border);min-width:20px}
+  .block{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin-bottom:12px}
+  .q-row{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px}
+  .q-num{background:var(--navy);color:#fff;font-size:.72rem;font-weight:700;min-width:24px;height:24px;border-radius:50%;text-align:center;line-height:24px}
+  .q-text{font-size:.95rem}
+  .opts{display:flex;flex-direction:column;gap:6px;margin:8px 0 0 32px}
+  .opt{display:flex;align-items:center;gap:9px;background:#f4f5f7;border:1.5px solid var(--border);border-radius:8px;padding:8px 12px;font-size:.88rem;cursor:pointer}
+  .opt:hover{background:var(--coral-light);border-color:var(--coral)}
+  .opt.locked{cursor:default}
+  .opt.locked:hover{background:#f4f5f7;border-color:var(--border)}
+  .opt.right{background:var(--green-light);border-color:var(--green);color:var(--green);font-weight:600}
+  .opt.wrong{background:var(--red-light);border-color:#e57373;color:var(--red)}
+  input.gap{border:none;border-bottom:2px solid var(--coral);background:transparent;font-family:'DM Sans',sans-serif;font-size:.95rem;color:var(--navy);width:140px;outline:none;padding:1px 4px}
+  input.gap.right{border-color:var(--green);color:var(--green)}
+  input.gap.wrong{border-color:#e57373;color:var(--red)}
+  .check-row{margin:10px 0 0 32px}
+  .fb{display:none;font-size:.84rem;padding:8px 12px;border-radius:8px;margin:8px 0 0 32px}
+  .fb.show{display:block}
+  .fb.ok{background:var(--green-light);color:var(--green)}
+  .fb.no{background:var(--red-light);color:var(--red)}
+  .passage{background:#fffdf8;border:1px solid #eadfc6;border-radius:12px;padding:18px 22px;margin-bottom:14px;font-size:.95rem}
+  .passage h3{font-family:'Playfair Display',serif;color:var(--navy);margin-bottom:8px}
+  .passage p{margin-bottom:10px}
+  table.data{width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--border);border-radius:10px;overflow:hidden;font-size:.9rem;margin-bottom:14px}
+  table.data th{background:var(--navy);color:#fff;padding:8px 12px;text-align:left;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+  table.data td{padding:8px 12px;border-bottom:1px solid var(--border)}
+  .quote{background:var(--coral-light);border-left:4px solid var(--coral);border-radius:0 10px 10px 0;padding:12px 16px;margin-bottom:14px;font-style:italic}
+  .sp-card{background:var(--navy);color:#fff;border-radius:12px;padding:18px 20px;margin-bottom:12px}
+  .sp-label{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:#a0aec0;margin-bottom:4px}
+  .sp-prompt{font-size:.95rem;margin-bottom:10px}
+  .sp-hint{font-size:.78rem;color:#94a3b8;font-style:italic;margin-bottom:12px}
+  .sp-row{display:flex;align-items:center;gap:12px}
+  .sp-clock{font-family:'Playfair Display',serif;font-size:1.3rem;color:#e2e8f0;min-width:56px}
+  .sp-clock.urgent{color:#fc8181}.sp-clock.done{color:#68d391}
+  .teacher{background:var(--white);border:2px dashed var(--coral);border-radius:12px;padding:18px 20px;margin-bottom:12px}
+  .teacher h3{font-family:'Playfair Display',serif;color:var(--navy);margin-bottom:4px}
+  .teacher .sub{font-size:.8rem;color:var(--muted);margin-bottom:12px}
+  .rub{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;font-size:.88rem;flex-wrap:wrap}
+  select{border:1.5px solid var(--border);border-radius:8px;padding:6px 10px;font-family:'DM Sans',sans-serif;font-size:.85rem}
+  textarea{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:10px 12px;font-family:'DM Sans',sans-serif;font-size:.9rem;min-height:60px;resize:vertical}
+  .finish{text-align:center;margin:30px 0 10px}
+  #result{display:none;background:var(--white);border:2px solid var(--navy);border-radius:14px;padding:24px 22px;margin-top:20px}
+  #result.show{display:block}
+  #result h2{font-family:'Playfair Display',serif;color:var(--navy);margin-bottom:12px}
+  .level-big{text-align:center;margin:10px 0 18px}
+  .level-big .lv{font-family:'Playfair Display',serif;font-size:3.2rem;color:var(--coral);line-height:1.1}
+  .level-big .desc{font-size:.9rem;color:var(--navy-mid);max-width:520px;margin:6px auto 0}
+  table.res{width:100%;border-collapse:collapse;font-size:.88rem;margin-bottom:16px}
+  table.res th{background:var(--coral-light);color:var(--navy);text-align:left;padding:7px 10px;font-size:.78rem;text-transform:uppercase}
+  table.res td{padding:7px 10px;border-bottom:1px solid var(--border)}
+  .bar{height:8px;background:var(--border);border-radius:4px;overflow:hidden;min-width:80px}
+  .bar i{display:block;height:100%;background:var(--coral)}
+  #report{width:100%;min-height:200px;font-size:.82rem;font-family:monospace}
+  .note{font-size:.8rem;color:var(--muted);margin-top:8px}
+  #save-ind{position:fixed;bottom:14px;right:14px;background:var(--navy);color:#fff;font-size:.76rem;padding:6px 12px;border-radius:20px;opacity:0;transition:opacity .4s;pointer-events:none}
+  #save-ind.show{opacity:1}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Placement Test</h1>
+  <p class="meta">Giulia · Classes 10–14 · <span>~40 minutes</span> · Physiotherapy &amp; Parkinson’s</p>
+</header>
+
+<div class="timerbar">
+  <span>⏱ Test time</span>
+  <span class="clock" id="gclock">40:00</span>
+  <button class="btn" id="gstart" onclick="startGlobal()">▶ Start test</button>
+</div>
+
+<main>
+
+<div class="intro">
+  <strong>Instructions</strong>
+  <ul>
+    <li>Answer each question, then click <strong>Check</strong>. The answer only appears after you check, and you can’t change it afterwards.</li>
+    <li>Don’t use a dictionary, translator or notes. If you don’t know, make your best guess.</li>
+    <li>Suggested time: Vocabulary 7 min · Grammar 8 min · Reading 10 min · Interpretation 5 min · Speaking 10 min.</li>
+    <li>At the end, click <strong>Finish &amp; see my level</strong>.</li>
+  </ul>
+</div>
+
+<div id="app"></div>
+
+<!-- SPEAKING -->
+<div class="section-title">
+  <span class="badge">Part 5</span><h2>Speaking</h2><span class="time">~10 min</span><div class="divider"></div>
+</div>
+
+<div class="sp-card">
+  <div class="sp-label">Speaking 1 · 1 minute</div>
+  <div class="sp-prompt">Tell me about yourself and your studies. What do you enjoy about physiotherapy, and what is difficult for you? Use <strong>although</strong> or <strong>despite</strong> at least once.</div>
+  <div class="sp-hint">Take 20 seconds to think, then start the timer and speak.</div>
+  <div class="sp-row"><button class="btn" onclick="startSp('sp1',60)">▶ Start</button><span class="sp-clock" id="sp1">1:00</span></div>
+</div>
+
+<div class="sp-card">
+  <div class="sp-label">Speaking 2 · 90 seconds</div>
+  <div class="sp-prompt">Explain Parkinson’s disease to a patient’s family. Describe the main symptoms (tremors, rigidity, freezing of gait) and how physiotherapy can help. Use at least one of: <strong>remember, recall, remind</strong>.</div>
+  <div class="sp-hint">Imagine the family is worried and doesn’t know much about the disease.</div>
+  <div class="sp-row"><button class="btn" onclick="startSp('sp2',90)">▶ Start</button><span class="sp-clock" id="sp2">1:30</span></div>
+</div>
+
+<div class="sp-card">
+  <div class="sp-label">Speaking 3 · 2 minutes · Role play</div>
+  <div class="sp-prompt">You are the physiotherapist. Ask your patient at least four questions about his history and symptoms (use <em>Can you recall…?</em> or <em>Do you remember…?</em>). Then explain a blood pressure reading of 150/95 and what he should do next. Use <strong>nevertheless</strong> or <strong>regardless of</strong> once.</div>
+  <div class="sp-hint">Your teacher plays the patient and will answer your questions.</div>
+  <div class="sp-row"><button class="btn" onclick="startSp('sp3',120)">▶ Start</button><span class="sp-clock" id="sp3">2:00</span></div>
+</div>
+
+<div class="teacher">
+  <h3>👩‍🏫 Teacher panel — speaking rating</h3>
+  <p class="sub">Rate each criterion from 1 to 5 (1 = A2 · 3 = B1 · 5 = B2). This feeds the final level together with the auto-graded parts.</p>
+  <div class="rub"><span>Fluency &amp; flow (pauses, hesitation)</span><select id="r1"></select></div>
+  <div class="rub"><span>Grammar accuracy (tenses, structures)</span><select id="r2"></select></div>
+  <div class="rub"><span>Clinical vocabulary range</span><select id="r3"></select></div>
+  <div class="rub"><span>Connectors &amp; memory verbs (class 12–13)</span><select id="r4"></select></div>
+  <div class="rub"><span>Pronunciation &amp; clarity</span><select id="r5"></select></div>
+  <p class="sub" style="margin-top:10px">Teacher notes</p>
+  <textarea id="notes" placeholder="Notes on speaking: strengths, errors to work on…"></textarea>
+</div>
+
+<div class="finish"><button class="btn navy" style="font-size:1rem;padding:12px 28px" onclick="finish()">Finish &amp; see my level</button></div>
+
+<div id="result"></div>
+
+</main>
+<div id="save-ind">💾 Saved</div>
+
+<script>
+const STORAGE_KEY = 'giulia_placement_v1';
+
+/* ───────────── DATA ───────────── */
+const SECTIONS = [
+  {id:'vocab', badge:'Part 1', title:'Vocabulary', time:'~7 min', intro:null},
+  {id:'gram',  badge:'Part 2', title:'Grammar',    time:'~8 min', intro:null},
+  {id:'read',  badge:'Part 3', title:'Reading',    time:'~10 min', intro:'passage'},
+  {id:'interp',badge:'Part 4', title:'Interpretation', time:'~5 min', intro:'interp'}
+];
+
+const ITEMS = [
+ // VOCABULARY
+ {id:'v1',sec:'vocab',lvl:'A2',type:'mc',q:'We use our ______ to breathe.',opts:['lungs','kidneys','bones','veins'],ans:0,exp:'Lungs are part of the respiratory system.'},
+ {id:'v2',sec:'vocab',lvl:'A2',type:'mc',q:'Which organ cleans the blood and produces urine?',opts:['The kidneys','The stomach','The heart','The tonsils'],ans:0,exp:'The kidneys clean the blood and produce urine.'},
+ {id:'v3',sec:'vocab',lvl:'A2',type:'mc',q:'The ______ system turns food into energy.',opts:['circulatory','digestive','nervous','immune'],ans:1,exp:'Digestive system: stomach, intestines…'},
+ {id:'v4',sec:'vocab',lvl:'B1',type:'mc',q:'Before measuring blood pressure, wrap the ______ around the patient’s upper arm.',opts:['cuff','gauge','pump','needle'],ans:0,exp:'The cuff is the band that inflates around the arm.'},
+ {id:'v5',sec:'vocab',lvl:'B1',type:'mc',q:'A reading of 150/95 mmHg is usually considered ______.',opts:['elevated','shallow','fragile','steady'],ans:0,exp:'Elevated = higher than normal.'},
+ {id:'v6',sec:'vocab',lvl:'B1',type:'gap',q:'A person can’t move their limbs properly after an injury to the spinal ______.',acc:['cord'],exp:'Spinal cord (nervous system).'},
+ {id:'v7',sec:'vocab',lvl:'B1',type:'gap',q:'Parkinson’s often causes involuntary shaking of the hands, called ______.',acc:['tremor','tremors'],exp:'Tremors.'},
+ {id:'v8',sec:'vocab',lvl:'B2',type:'gap',q:'When a patient suddenly can’t start walking, as if their feet were stuck to the floor, we call it freezing of ______.',acc:['gait'],exp:'Freezing of gait.'},
+ {id:'v9',sec:'vocab',lvl:'B2',type:'mc',q:'What does “rigidity” mean in a Parkinson’s assessment?',opts:['Stiffness in the muscles that makes movement difficult','A feeling of dizziness when standing up','A sudden drop in blood pressure','Loss of memory after a fall'],ans:0,exp:'Rigidity = muscle stiffness.'},
+ {id:'v10',sec:'vocab',lvl:'B2',type:'mc',q:'Parkinson’s is a ______ condition: the symptoms get worse slowly over time.',opts:['progressive','contagious','superficial','temporary'],ans:0,exp:'Progressive = it gets worse gradually.'},
+
+ // GRAMMAR
+ {id:'g1',sec:'gram',lvl:'A2',type:'mc',q:'While Giulia ______ the exercises, the patient’s phone rang.',opts:['was demonstrating','demonstrated','demonstrates','has demonstrated'],ans:0,exp:'Past continuous (action in progress) + past simple (interruption).'},
+ {id:'g2',sec:'gram',lvl:'A2',type:'mc',q:'You ______ take your medication at the same time every day. It’s very important.',opts:['should','might','used to','would'],ans:0,exp:'Should = advice / recommendation.'},
+ {id:'g3',sec:'gram',lvl:'B1',type:'gap',q:'Please ______ me to check his blood pressure at 3 p.m.',acc:['remind'],exp:'Remind someone to do something.'},
+ {id:'g4',sec:'gram',lvl:'B1',type:'mc',q:'Can you ______ when the tremors first started?',opts:['recall','remind','recollects','reminded'],ans:0,exp:'Recall = actively bring a specific past fact back to mind.'},
+ {id:'g5',sec:'gram',lvl:'B1',type:'mc',q:'______ he has severe tremors, he still writes his own name.',opts:['Although','Despite','However','In spite'],ans:0,exp:'Although + subject + verb.'},
+ {id:'g6',sec:'gram',lvl:'B1',type:'mc',q:'______ the tremors, he completed all the exercises.',opts:['Despite','Although','Even though','However'],ans:0,exp:'Despite + noun.'},
+ {id:'g7',sec:'gram',lvl:'B2',type:'mc',q:'The new medication didn’t reduce the rigidity. ______, the neurologist kept the same dose.',opts:['Nevertheless','Despite','Although','Besides'],ans:0,exp:'Nevertheless starts a new sentence and introduces contrast.'},
+ {id:'g8',sec:'gram',lvl:'B2',type:'gap',q:'______ of the stage of the disease, every patient can benefit from physiotherapy. (one word, starts with R)',acc:['regardless'],exp:'Regardless of + noun = “no matter what”.'},
+ {id:'g9',sec:'gram',lvl:'B2',type:'mc',q:'When the physio arrived, the patient ______ twice that week.',opts:['had fallen','has fallen','was falling','falls'],ans:0,exp:'Past perfect: an earlier past action.'},
+ {id:'g10',sec:'gram',lvl:'B2',type:'mc',q:'If the patient ______ his medication on time, his symptoms would be better controlled.',opts:['took','takes','will take','had took'],ans:0,exp:'Second conditional: If + past simple, would + verb.'},
+
+ // READING
+ {id:'r1',sec:'read',lvl:'A2',type:'mc',q:'How often does Marco have physiotherapy?',opts:['Once a week','Twice a week','Every day','Twice a month'],ans:1,exp:'“…twice a week.”'},
+ {id:'r2',sec:'read',lvl:'B1',type:'mc',q:'What is the hardest part of Marco’s day?',opts:['Getting out of bed in the morning','Walking to the clinic','Writing his name','Climbing stairs'],ans:0,exp:'Morning stiffness and shaking make getting out of bed the hardest part.'},
+ {id:'r3',sec:'read',lvl:'B1',type:'mc',q:'Why did Dr. Lima add rhythm cues?',opts:['To help Marco keep moving when he freezes','To make the sessions shorter','To reduce his blood pressure','To test his memory'],ans:0,exp:'Counting aloud or a steady beat helps him keep moving.'},
+ {id:'r4',sec:'read',lvl:'B1',type:'mc',q:'What happened last month?',opts:['He stopped training for two weeks after being ill','He fell and broke a bone','He changed physiotherapist','He started a new medication'],ans:0,exp:'A bad cold forced him to stop for two weeks.'},
+ {id:'r5',sec:'read',lvl:'B2',type:'mc',q:'What can we infer about Marco’s attitude?',opts:['He is realistic and determined','He expects a full cure soon','He has lost hope','He dislikes exercise'],ans:0,exp:'He doesn’t expect a cure, but wants to stay independent.'},
+ {id:'r6',sec:'read',lvl:'B2',type:'mc',q:'In the text, “setback” is closest in meaning to:',opts:['a problem that delays progress','a type of exercise','a medical test','a side effect of medication'],ans:0,exp:'A setback delays progress.'},
+
+ // INTERPRETATION
+ {id:'i1',sec:'interp',lvl:'A2',type:'mc',q:'On which day was the blood pressure highest?',opts:['Monday','Tuesday','Wednesday','Friday'],ans:2,exp:'Wednesday: 151/96.'},
+ {id:'i2',sec:'interp',lvl:'B1',type:'mc',q:'What does the trend from Monday to Wednesday suggest?',opts:['Blood pressure was rising','Blood pressure was falling','Blood pressure was stable','The readings are not reliable'],ans:0,exp:'128/82 → 142/90 → 151/96: rising.'},
+ {id:'i3',sec:'interp',lvl:'B1',type:'mc',q:'Which sentence best summarizes the week?',opts:['Despite the peak on Wednesday, the readings improved by the end of the week.','The readings were stable all week.','Blood pressure got worse every day.','The patient’s blood pressure was always normal.'],ans:0,exp:'Peak on Wednesday, then 138/88 and 131/84.'},
+ {id:'i4',sec:'interp',lvl:'B2',type:'mc',q:'Read the patient’s comment above. What is the best interpretation?',opts:['He understands the benefit but feels self-conscious','He doesn’t believe the walker is safer','He has forgotten how to use it','He is in pain when he uses it'],ans:0,exp:'“Though I know it’s safer” + “everyone is staring” = he knows the benefit but feels embarrassed.'}
+];
+
+const PASSAGE = `
+<div class="passage">
+  <h3>Living with Parkinson’s: why movement matters</h3>
+  <p>Marco, 68, was diagnosed with Parkinson’s disease four years ago. In the morning, his hands shake and his legs feel stiff, so getting out of bed is the hardest part of his day. He used to avoid exercise because he was afraid of falling. However, since he started physiotherapy twice a week, things have slowly changed.</p>
+  <p>His physiotherapist, Dr. Lima, noticed that Marco often froze when he reached a doorway. She added rhythm cues to the sessions: Marco walks while counting aloud or listening to a steady beat, and this helps him keep moving. Although the cues don’t work every time, he now falls much less than before.</p>
+  <p>Last month, Marco had a setback after a bad cold and had to stop training for two weeks. Even so, he restarted as soon as he could. “I don’t expect to be cured,” he says. “But I want to stay independent for as long as possible.”</p>
+</div>`;
+
+const INTERP = `
+<table class="data">
+  <tr><th>Day</th><th>Blood pressure (mmHg)</th></tr>
+  <tr><td>Monday</td><td>128/82</td></tr>
+  <tr><td>Tuesday</td><td>142/90</td></tr>
+  <tr><td>Wednesday</td><td>151/96</td></tr>
+  <tr><td>Thursday</td><td>138/88</td></tr>
+  <tr><td>Friday</td><td>131/84</td></tr>
+</table>
+<div class="quote">Patient comment: “I’d rather not use the walker, though I know it’s safer. I feel like everyone is staring at me.”</div>`;
+
+/* ───────────── STATE ───────────── */
+let state = {};   // id -> {val, checked, ok}
+let tStart = null;
+
+function save(){
+  try{
+    const rub = {};
+    for(let i=1;i<=5;i++) rub['r'+i] = document.getElementById('r'+i).value;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({state, tStart, rub, notes: document.getElementById('notes').value}));
+  }catch(e){}
+  const s = document.getElementById('save-ind');
+  s.classList.add('show'); setTimeout(()=>s.classList.remove('show'),900);
+}
+
+/* ───────────── RENDER ───────────── */
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function itemHTML(it, n){
+  let body = '';
+  if(it.type==='mc'){
+    body += '<div class="q-row"><span class="q-num">'+n+'</span><span class="q-text">'+esc(it.q)+'</span></div>';
+    body += '<div class="opts" id="o-'+it.id+'">';
+    it.opts.forEach((o,k)=>{
+      body += '<label class="opt" id="l-'+it.id+'-'+k+'"><input type="radio" name="'+it.id+'" value="'+k+'" onchange="onPick(\''+it.id+'\')"> '+esc(o)+'</label>';
+    });
+    body += '</div>';
+  } else {
+    const parts = it.q.split('______');
+    body += '<div class="q-row"><span class="q-num">'+n+'</span><span class="q-text">'+esc(parts[0])+'<input class="gap" id="in-'+it.id+'" autocomplete="off" oninput="onType(\''+it.id+'\')">'+esc(parts[1]||'')+'</span></div>';
+  }
+  body += '<div class="check-row"><button class="btn navy" id="b-'+it.id+'" onclick="checkItem(\''+it.id+'\')">Check</button></div>';
+  body += '<div class="fb" id="f-'+it.id+'"></div>';
+  return '<div class="block" id="blk-'+it.id+'">'+body+'</div>';
+}
+
+function render(){
+  let html = '', n = 0;
+  SECTIONS.forEach(sec=>{
+    html += '<div class="section-title"><span class="badge">'+sec.badge+'</span><h2>'+sec.title+'</h2><span class="time">'+sec.time+'</span><div class="divider"></div></div>';
+    if(sec.intro==='passage') html += PASSAGE;
+    if(sec.intro==='interp') html += INTERP;
+    ITEMS.filter(i=>i.sec===sec.id).forEach(it=>{ n++; html += itemHTML(it, n); });
+  });
+  document.getElementById('app').innerHTML = html;
+}
+
+/* ───────────── INTERACTION ───────────── */
+function onPick(id){
+  const s = state[id] || (state[id]={});
+  if(s.checked) return;
+  const r = document.querySelector('input[name="'+id+'"]:checked');
+  s.val = r ? parseInt(r.value) : null;
+  save();
+}
+function onType(id){
+  const s = state[id] || (state[id]={});
+  if(s.checked) return;
+  s.val = document.getElementById('in-'+id).value;
+  save();
+}
+function norm(s){return String(s).toLowerCase().replace(/[^a-z\s]/g,'').trim().replace(/\s+/g,' ');}
+
+function checkItem(id, silent){
+  const it = ITEMS.find(x=>x.id===id);
+  const s = state[id] || (state[id]={});
+  if(s.checked && !silent) return;
+  const fb = document.getElementById('f-'+id);
+  let ok = false, answerText = '';
+  if(it.type==='mc'){
+    if(s.val===undefined || s.val===null){ if(!silent){ fb.className='fb show no'; fb.textContent='Choose an option first.'; } return; }
+    ok = (s.val===it.ans);
+    answerText = it.opts[it.ans];
+    it.opts.forEach((o,k)=>{
+      const l = document.getElementById('l-'+id+'-'+k);
+      l.classList.add('locked');
+      l.querySelector('input').disabled = true;
+      if(k===it.ans) l.classList.add('right');
+      else if(k===s.val) l.classList.add('wrong');
+    });
+    const sel = document.querySelector('input[name="'+id+'"][value="'+s.val+'"]');
+    if(sel) sel.checked = true;
+  } else {
+    const inp = document.getElementById('in-'+id);
+    if(!s.val || !String(s.val).trim()){ if(!silent){ fb.className='fb show no'; fb.textContent='Type your answer first.'; } return; }
+    ok = it.acc.map(norm).includes(norm(s.val));
+    answerText = it.acc[0];
+    inp.value = s.val;
+    inp.disabled = true;
+    inp.classList.add(ok?'right':'wrong');
+  }
+  s.checked = true; s.ok = ok;
+  document.getElementById('b-'+id).disabled = true;
+  fb.className = 'fb show ' + (ok?'ok':'no');
+  fb.innerHTML = (ok ? '✓ Correct! ' : '✗ Not quite. Answer: <strong>'+esc(answerText)+'</strong>. ') + esc(it.exp);
+  if(!silent) save();
+}
+
+/* ───────────── TIMERS ───────────── */
+let gTimer = null;
+function fmt(s){const m=Math.floor(s/60),x=s%60;return m+':'+String(x).padStart(2,'0');}
+function startGlobal(){
+  if(!tStart){ tStart = Date.now(); save(); }
+  runGlobal();
+}
+function runGlobal(){
+  const btn = document.getElementById('gstart');
+  btn.disabled = true; btn.textContent = 'Running…';
+  const el = document.getElementById('gclock');
+  clearInterval(gTimer);
+  gTimer = setInterval(()=>{
+    const left = Math.max(0, 2400 - Math.floor((Date.now()-tStart)/1000));
+    el.textContent = fmt(left);
+    el.classList.toggle('urgent', left<=300);
+    if(left<=0){ clearInterval(gTimer); el.textContent='Time!'; }
+  },500);
+}
+const spT = {};
+function startSp(id,total){
+  if(spT[id]){clearInterval(spT[id]);}
+  const el = document.getElementById(id);
+  let left = total; el.textContent = fmt(left); el.className = 'sp-clock';
+  spT[id] = setInterval(()=>{
+    left--; el.textContent = fmt(left);
+    if(left<=10) el.className = 'sp-clock urgent';
+    if(left<=0){ clearInterval(spT[id]); el.textContent='Done!'; el.className='sp-clock done'; }
+  },1000);
+}
+
+/* ───────────── RESULT ───────────── */
+const NUM = {'A1':0.5,'A2':1,'B1':2,'B1+':2.5,'B2':3};
+const DESC = {
+  'A1':'Basic user. Needs more support with everyday and clinical English.',
+  'A2':'Can handle familiar situations and simple clinical vocabulary, but still struggles with longer texts and complex structures.',
+  'B1':'Independent user. Understands the main points of familiar topics, handles clinical vocabulary and basic contrast/memory structures, and can speak with some hesitation.',
+  'B1+':'Solid B1, approaching B2. Handles most B1 content confidently and starts to manage B2 structures and vocabulary.',
+  'B2':'Confident independent user. Handles complex structures, nuance and clinical topics with good accuracy and fluency.'
+};
+function labelFromNum(n){ return n<0.75?'A1':n<1.5?'A2':n<2.25?'B1':n<2.75?'B1+':'B2'; }
+
+function autoLevel(st){
+  const p = l => st[l].t ? st[l].c/st[l].t : 0;
+  if(p('B2')>=0.6 && p('B1')>=0.7) return 'B2';
+  if(p('B2')>=0.4 && p('B1')>=0.7) return 'B1+';
+  if(p('B1')>=0.55 && p('A2')>=0.6) return 'B1';
+  if(p('A2')>=0.5) return 'A2';
+  return 'A1';
+}
+
+function finish(){
+  const unchecked = ITEMS.filter(it=>!(state[it.id]&&state[it.id].checked));
+  if(unchecked.length){
+    if(!confirm(unchecked.length+' question(s) not checked yet. They will count as incorrect. Finish anyway?')) return;
+  }
+  const secStats = {}, lvlStats = {A2:{c:0,t:0},B1:{c:0,t:0},B2:{c:0,t:0}};
+  SECTIONS.forEach(s=>secStats[s.id]={c:0,t:0});
+  ITEMS.forEach(it=>{
+    const ok = !!(state[it.id]&&state[it.id].ok);
+    secStats[it.sec].t++; lvlStats[it.lvl].t++;
+    if(ok){ secStats[it.sec].c++; lvlStats[it.lvl].c++; }
+  });
+  const total = ITEMS.length, correct = ITEMS.filter(it=>state[it.id]&&state[it.id].ok).length;
+  const autoL = autoLevel(lvlStats);
+
+  // speaking
+  let spL = null, spAvg = null;
+  const vals = [1,2,3,4,5].map(i=>parseInt(document.getElementById('r'+i).value)||0);
+  if(vals.every(v=>v>0)){
+    spAvg = vals.reduce((a,b)=>a+b,0)/5;
+    spL = spAvg<2.3?'A2':spAvg<3.3?'B1':spAvg<4.2?'B1+':'B2';
+  }
+  let overall = autoL;
+  if(spL) overall = labelFromNum(NUM[autoL]*0.7 + NUM[spL]*0.3);
+
+  const names = {vocab:'Vocabulary',gram:'Grammar',read:'Reading',interp:'Interpretation'};
+  let h = '<h2>📊 Your result</h2>';
+  h += '<div class="level-big"><div class="lv">'+overall+'</div><div class="desc">'+DESC[overall]+'</div></div>';
+  h += '<table class="res"><tr><th>Section</th><th>Score</th><th></th></tr>';
+  SECTIONS.forEach(s=>{
+    const st = secStats[s.id], pc = Math.round(100*st.c/st.t);
+    h += '<tr><td>'+names[s.id]+'</td><td>'+st.c+' / '+st.t+' ('+pc+'%)</td><td><div class="bar"><i style="width:'+pc+'%"></i></div></td></tr>';
+  });
+  h += '<tr><td><strong>Total (auto-graded)</strong></td><td><strong>'+correct+' / '+total+' ('+Math.round(100*correct/total)+'%)</strong></td><td></td></tr></table>';
+  h += '<table class="res"><tr><th>Difficulty level</th><th>Correct</th><th></th></tr>';
+  ['A2','B1','B2'].forEach(l=>{
+    const st = lvlStats[l], pc = Math.round(100*st.c/st.t);
+    h += '<tr><td>'+l+' questions</td><td>'+st.c+' / '+st.t+' ('+pc+'%)</td><td><div class="bar"><i style="width:'+pc+'%"></i></div></td></tr>';
+  });
+  h += '</table>';
+  h += '<p><strong>Auto-graded level:</strong> '+autoL+(spL?' · <strong>Speaking level:</strong> '+spL+' (avg '+spAvg.toFixed(1)+'/5) · <strong>Overall:</strong> '+overall:'')+'</p>';
+  if(!spL) h += '<p class="note">⚠️ Speaking not rated yet, so the level above uses only the auto-graded parts. Fill in the teacher panel and click Finish again for the overall level.</p>';
+  h += '<p class="note">How the level is calculated: B2 = at least 60% of B2 questions and 70% of B1 questions; B1+ = 40% of B2 and 70% of B1; B1 = 55% of B1 and 60% of A2; A2 = 50% of A2. Overall = 70% auto-graded + 30% speaking. Previous level on record: B1.</p>';
+
+  const today = new Date().toLocaleDateString('pt-BR');
+  let rep = 'PLACEMENT TEST — GIULIA ('+today+')\n';
+  rep += 'Classes 10–14\n\n';
+  SECTIONS.forEach(s=>{ rep += names[s.id]+': '+secStats[s.id].c+'/'+secStats[s.id].t+'\n'; });
+  rep += 'TOTAL: '+correct+'/'+total+' ('+Math.round(100*correct/total)+'%)\n';
+  rep += 'By level → A2: '+lvlStats.A2.c+'/'+lvlStats.A2.t+' · B1: '+lvlStats.B1.c+'/'+lvlStats.B1.t+' · B2: '+lvlStats.B2.c+'/'+lvlStats.B2.t+'\n';
+  rep += 'Auto-graded level: '+autoL+'\n';
+  rep += spL ? 'Speaking: '+vals.join('/')+' (avg '+spAvg.toFixed(1)+') → '+spL+'\n' : 'Speaking: not rated\n';
+  rep += 'OVERALL LEVEL: '+overall+'\n';
+  const wrong = ITEMS.filter(it=>!(state[it.id]&&state[it.id].ok)).map(it=>it.id);
+  rep += 'To review: '+(wrong.length?wrong.join(', '):'none')+'\n';
+  const nt = document.getElementById('notes').value.trim();
+  if(nt) rep += '\nTeacher notes: '+nt+'\n';
+  h += '<p style="margin:14px 0 6px"><strong>Report for Notion</strong></p><textarea id="report" readonly>'+esc(rep)+'</textarea>';
+  h += '<div style="margin-top:8px"><button class="btn ghost" onclick="copyRep()">Copy report</button> <button class="btn ghost" onclick="resetAll()">Reset test</button></div>';
+
+  const r = document.getElementById('result');
+  r.innerHTML = h; r.classList.add('show');
+  r.scrollIntoView({behavior:'smooth'});
+  ITEMS.forEach(it=>{ if(!(state[it.id]&&state[it.id].checked)){ state[it.id]=state[it.id]||{}; } });
+  save();
+}
+function copyRep(){
+  const t = document.getElementById('report'); t.select();
+  try{ document.execCommand('copy'); }catch(e){}
+}
+function resetAll(){
+  if(!confirm('Erase all answers and restart the test?')) return;
+  try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+  location.reload();
+}
+
+/* ───────────── INIT ───────────── */
+function init(){
+  render();
+  const opts = '<option value="">—</option><option value="1">1 · A2</option><option value="2">2</option><option value="3">3 · B1</option><option value="4">4</option><option value="5">5 · B2</option>';
+  for(let i=1;i<=5;i++){ const s=document.getElementById('r'+i); s.innerHTML=opts; s.addEventListener('change',save); }
+  document.getElementById('notes').addEventListener('input',save);
+  let d = null;
+  try{ d = JSON.parse(localStorage.getItem(STORAGE_KEY)||'null'); }catch(e){}
+  if(d){
+    state = d.state || {};
+    tStart = d.tStart || null;
+    ITEMS.forEach(it=>{
+      const s = state[it.id]; if(!s) return;
+      if(it.type==='mc' && s.val!==undefined && s.val!==null){
+        const r = document.querySelector('input[name="'+it.id+'"][value="'+s.val+'"]'); if(r) r.checked = true;
+      }
+      if(it.type==='gap' && s.val){ document.getElementById('in-'+it.id).value = s.val; }
+      if(s.checked) checkItem(it.id, true);
+    });
+    if(d.rub) for(let i=1;i<=5;i++){ document.getElementById('r'+i).value = d.rub['r'+i]||''; }
+    if(d.notes) document.getElementById('notes').value = d.notes;
+    if(tStart) runGlobal();
+  }
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
